@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum Phase Estimation & QBNN Single-Row Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Bar & Controls -->
+    <header>
+      <div>
+        <div class="brand-badge">
+          <span>❖</span> Quantum Bayesian Neural Network Visualizer
+        </div>
+        <h1>Single-Row Step-by-Step Quantum Trace</h1>
+        <p class="sub-title">Interactive QPE, Phase Kickback & Shot-Noise Inspector for Faculty Review</p>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="rowSelect">Dataset Row Input</label>
+          <select id="rowSelect"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="qubitSelect">Precision Qubits (n)</label>
+          <select id="qubitSelect">
+            <option value="4">n = 4 (16 Measurement Bins)</option>
+            <option value="6" selected>n = 6 (64 Bins - Recommended)</option>
+            <option value="8">n = 8 (256 Measurement Bins)</option>
+            <option value="10">n = 10 (1024 Bins)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stepper Navigation -->
+    <nav class="stepper-nav">
+      <div class="step-tab active" onclick="setActiveTab(0)">
+        <span class="step-num">Step 01</span>
+        <span class="step-title">Single Row Input & Encoding</span>
+      </div>
+      <div class="step-tab" onclick="setActiveTab(1)">
+        <span class="step-num">Step 02</span>
+        <span class="step-title">Low-Rank Weight Prior (W)</span>
+      </div>
+      <div class="step-tab" onclick="setActiveTab(2)">
+        <span class="step-num">Step 03</span>
+        <span class="step-title">Phase Kickback Engine</span>
+      </div>
+      <div class="step-tab" onclick="setActiveTab(3)">
+        <span class="step-num">Step 04</span>
+        <span class="step-title">QPE Circuit Trace</span>
+      </div>
+      <div class="step-tab" onclick="setActiveTab(4)">
+        <span class="step-num">Step 05</span>
+        <span class="step-title">Shot Noise & QBNN Inference</span>
+      </div>
+    </nav>
+
+    <!-- MAIN STAGE PANELS -->
+
+    <!-- Stage 1: Data Ingestion -->
+    <div class="stage-panel active">
+      <div class="glass-card">
+        <div class="card-title">
+          <span class="icon">📊</span> Single-Row Data Normalization & Amplitude Encoding
+        </div>
+        <p class="card-description">
+          A single house feature vector $X \in \mathbb{R}^{13}$ from Boston Housing dataset is normalized into a quantum state vector $|\psi\rangle$. 
+          The vector length $\|X\|$ is preserved classically, while unit vector amplitudes populate the state amplitudes.
+        </p>
+
+        <div class="visual-box">
+          <table class="vector-table">
+            <thead>
+              <tr>
+                <th>Feature Name</th>
+                <th>Raw Z-Score ($X_i$)</th>
+                <th>Quantum Amplitude ($|\psi_i\rangle$)</th>
+              </tr>
+            </thead>
+            <tbody id="vectorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="math-explainer">
+        <div class="formula-card">
+          <div class="formula-title">Quantum Amplitude Encoding Formula</div>
+          <div class="formula-body">|\psi\rangle = \frac{X}{\|X\|_2} \quad \text{s.t.} \quad \sum_i |\psi_i|^2 = 1.0</div>
+        </div>
+
+        <div class="glass-card">
+          <div class="telemetry-row">
+            <span class="telemetry-label">Selected House Price:</span>
+            <span class="telemetry-val" id="targetPrice">$24.0k</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Vector L2 Norm (||X||):</span>
+            <span class="telemetry-val" id="normX">2.4274</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2: Weight Prior -->
+    <div class="stage-panel">
+      <div class="glass-card">
+        <div class="card-title">
+          <span class="icon">⚡</span> Low-Rank Factorized Weight Prior Matrix ($W = U \cdot V$)
+        </div>
+        <p class="card-description">
+          Instead of full rank matrices, parameters are factorized into $U \in \mathbb{R}^{13 \times r}$ and $V \in \mathbb{R}^{r \times 4}$ with logarithmic rank bottleneck $r = \lfloor \log_2(2 \cdot H) \rfloor$. 
+          Column vector $W_0$ is amplitude encoded into quantum state $|\phi\rangle$.
+        </p>
+
+        <div class="formula-card">
+          <div class="formula-title">Low-Rank Bottleneck Dimension</div>
+          <div class="formula-body">W = U \cdot V \implies \text{Rank } r = \lfloor \log_2(8) \rfloor = 3</div>
+        </div>
+      </div>
+
+      <div class="math-explainer">
+        <div class="formula-card">
+          <div class="formula-title">Normalized Weight State</div>
+          <div class="formula-body">|\phi\rangle = \frac{W_0}{\|W_0\|_2}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 3: Phase Kickback Engine -->
+    <div class="stage-panel">
+      <div class="glass-card">
+        <div class="card-title">
+          <span class="icon">🎡</span> Phase Kickback Unit Circle & Quantum Angle Explorer
+        </div>
+        <p class="card-description">
+          The quantum inner product estimation trick converts vector overlap $\langle \psi | \phi \rangle$ into an angle $\theta$ on the unit circle. 
+          Controlled-phase rotations kick back phase shifts $e^{i \cdot 2^k \theta}$ onto precision qubits.
+        </p>
+
+        <div class="visual-box">
+          <canvas id="unitCircleCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="math-explainer">
+        <div class="formula-card">
+          <div class="formula-title">Phase Transformation Mapping</div>
+          <div class="formula-body">a = \frac{\langle \psi | \phi \rangle + 1}{2}, \quad \theta = \frac{1}{\pi} \arcsin(\sqrt{a})</div>
+        </div>
+
+        <div class="glass-card">
+          <div class="telemetry-row">
+            <span class="telemetry-label">Exact Inner Product:</span>
+            <span class="telemetry-val" id="exactNormDot">-0.3176</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Kickback Phase Angle θ:</span>
+            <span class="telemetry-val" id="phaseAngle">0.1985 rad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 4: QPE Circuit Trace -->
+    <div class="stage-panel">
+      <div class="glass-card">
+        <div class="card-title">
+          <span class="icon">🔮</span> Quantum Phase Estimation (QPE) Gate Circuit
+        </div>
+        <p class="card-description">
+          $n$ precision qubits undergo Hadamard superposition ($H$), controlled phase evolutions ($C-U^{2^k}$), and Inverse Quantum Fourier Transform ($IQFT$) to convert phases into readable binary bitstrings.
+        </p>
+
+        <div class="visual-box">
+          <canvas id="circuitCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="math-explainer">
+        <div class="formula-card">
+          <div class="formula-title">IQFT Phase Interference</div>
+          <div class="formula-body">\frac{1}{2^n} \sum_{k=0}^{2^n-1} e^{i 2\pi k (\theta - b/2^n)}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Shot Noise & QBNN Inference -->
+    <div class="stage-panel">
+      <div class="glass-card">
+        <div class="card-title">
+          <span class="icon">📊</span> Shot Noise Measurement & Single-Row QBNN Price Output
+        </div>
+        <p class="card-description">
+          Wave collapse produces a discrete measurement bitstring, injecting quantum physical shot noise. 
+          The single-row dot product is passed to neuron activation $\tanh(X \cdot W_0)$, where NUTS Bayesian sampler absorbs the noise.
+        </p>
+
+        <div class="visual-box">
+          <canvas id="histogramCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="math-explainer">
+        <div class="glass-card">
+          <div class="telemetry-row">
+            <span class="telemetry-label">Exact Classical Dot Product:</span>
+            <span class="telemetry-val" id="exactDot">-0.3936</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Quantum Noisy Dot Product:</span>
+            <span class="telemetry-val" id="noisyDot">-0.3597</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Quantum Shot Noise Error:</span>
+            <span class="telemetry-val" id="noiseError">0.0338</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Exact Neuron tanh(X·W):</span>
+            <span class="telemetry-val" id="exactAct">-0.3745</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Noisy Quantum Activation:</span>
+            <span class="telemetry-val" id="noisyAct">-0.3449</span>
+          </div>
+          <div class="telemetry-row" style="margin-top: 0.5rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.75rem;">
+            <span class="telemetry-label" style="color: var(--accent-emerald); font-weight: 700;">BNN Single-Row Price Prediction:</span>
+            <span class="telemetry-val" id="bnnOutputPrice" style="color: var(--accent-emerald); font-size: 1.1rem;">$24.15k</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -136,3 +136,5 @@ to end and are fixed here: prediction hardcoded full-rank weight names; the JVP
 bridge marked the PRNG key as a static argument (rejected by modern JAX); and
 timing measured JAX's asynchronous dispatch rather than its compute, making
 every cost estimate ~5× optimistic. See `docs/10` §0.2.
+
+

@@ -1,0 +1,10 @@
+jax[cpu]==0.10.2
+numpyro==0.21.0
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.1
+pytest==9.1.1
+tqdm==4.70.0
+qiskit==2.5.2
+qiskit-aer==0.17.2
+pylatexenc==2.11
